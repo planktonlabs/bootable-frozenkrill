@@ -3,13 +3,18 @@ on:
   push:
     tags:
       - "v*"
+permissions:
+  contents: read
+
 jobs:
   build:
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - name: Generate extended x86_64 iso
         run: |
           ./generate_bootable_iso.sh extended x86_64
@@ -20,7 +25,7 @@ jobs:
             cat $i | gzip -9c > $i.gz
             sha512sum $i.gz $i >> sha512-manifest-checksums.txt
           done
-      - uses: ncipollo/release-action@v1
+      - uses: ncipollo/release-action@339a81892b84b4eeb0f6e744e4574d79d0d9b8dd # v1.21.0
         with:
           artifacts: "alpine-frozenkrill_extended-edge-x86_64.iso.gz,sha512-manifest-checksums.txt"
           bodyFile: "Release.md"
