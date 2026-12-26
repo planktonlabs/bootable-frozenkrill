@@ -12,3 +12,11 @@ updates:
       actions:
         patterns:
           - "*"
+
+  # The base image pinned in the Dockerfile
+  - package-ecosystem: "docker"
+    directory: "/scripts"
+    schedule:
+      interval: "monthly"
+    cooldown:
+      default-days: 14
