@@ -7,6 +7,7 @@ PROFILE=${2:?"Give profile: standard or extended"}
 ARCH=${3:?"Provide the arch"}
 REPO=/home/build/packages/testing
 ISO_DIR=/home/build/iso
+TREE=/home/build/iso_tree
 ALPINE=https://dl-cdn.alpinelinux.org/alpine/edge
 mkdir -p "$REPO" "$ISO_DIR"
 
@@ -29,6 +30,10 @@ sh /aports/scripts/mkimage.sh \
 	--repository "$ALPINE/community" \
 	--repository "$REPO" \
 	--profile "frozenkrill_$PROFILE"
+
+xorriso -osirrox on -indev "$ISO_DIR/alpine-frozenkrill_$PROFILE-edge-$ARCH.iso" \
+	-extract / "$TREE"
+sh /verify_iso_tree.sh "$TREE" "$REPO/$ARCH"/frozenkrill-*.apk
 
 # The output volume may belong to another user
 sudo cp "$ISO_DIR"/* "$OUT_DIR/"

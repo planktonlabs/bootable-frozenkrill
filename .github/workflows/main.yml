@@ -24,6 +24,9 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Check the scripts
+        run: tests/run.sh
+
       - name: Generate extended iso
         run: |
           ./generate_bootable_iso.sh extended x86_64
