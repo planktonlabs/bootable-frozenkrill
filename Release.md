@@ -26,7 +26,7 @@ You should see something like:
 gpg: assuming signed data in 'alpine-frozenkrill_extended-edge-x86_64.iso.gz'
 gpg: Signature made Thu Nov 12 20:20:22 2026 UTC
 gpg:                using EDDSA key 6C5AD2D539517CC04C0A82781EF15FB7C0CC66C1
-gpg: Good signature from "Allan Douglas <allandouglas@gmail.com>" [unknown]
+gpg: Good signature from "Allan Douglas <...>" [unknown]
 gpg: WARNING: This key is not certified with a trusted signature!
 gpg:          There is no indication that the signature belongs to the owner.
 Primary key fingerprint: 6C5A D2D5 3951 7CC0 4C0A  8278 1EF1 5FB7 C0CC 66C1
