@@ -32,7 +32,7 @@ Use `standard` instead of `extended` for a smaller ISO with fewer tools.
 
 The ISO can also be locally tested with QEMU, like:
 ```shell
-$ qemu-system-x86_64 -m 512 -cdrom iso_output/alpine-frozenkrill_extended-edge-x86_64.iso
+$ qemu-system-x86_64 -m 4096 -cdrom iso_output/alpine-frozenkrill_extended-edge-x86_64.iso
 ```
 
 ## Writing to a USB stick
