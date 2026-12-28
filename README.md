@@ -7,11 +7,13 @@ These are a set of scripts that create a very lean [Alpine Linux](https://www.al
 
 It is a stock Alpine live system that runs from RAM, with these differences:
 
-- **Nothing is loaded from other drives at boot.** Alpine normally applies a saved configuration (`*.apkovl.tar.gz`) found on any attached drive, as root. This is off, so every boot starts clean and settings aren't kept.
-- **No cloud setup.** Alpine's `tiny-cloud`, which runs scripts from a drive labelled `cidata`, is not included. If such a drive is attached during boot nothing runs from it, but packages can't be installed: unplug it and restart.
+- **No saved configuration is applied.** Alpine normally applies one (`*.apkovl.tar.gz`) found on any attached drive, as root. This is off, so every boot starts clean and settings aren't kept.
+- **No cloud setup.** Alpine's `tiny-cloud`, which runs scripts from a drive labelled `cidata`, is not included in the ISO.
 - **No Wi-Fi or Bluetooth.** The kernel refuses to load their drivers.
 
 Wired network is not configured at boot, but it isn't blocked: keep the cable unplugged.
+
+**Boot with no other drive attached than the ISO's USB stick.** During boot, other drives can still supply packages, drivers or a boot menu, so a prepared drive could take over the system. Plug in the drive with your transactions only after the login prompt appears. Internal drives count too: use a computer without one, or disconnect it, if others may have written to it.
 
 ## Getting the ISO
 
@@ -60,7 +62,7 @@ $ sudo cmp -n $(stat -c %s $ISO) $ISO /dev/sdX
 
 ## Booting up
 
-Just boot the usb stick and when the prompt login appears, type `root` and press enter (there is no password)
+Disconnect every other drive, boot the usb stick and when the prompt login appears, type `root` and press enter (there is no password)
 
 Before anything, do a sanity check on the entropy source with:
 ```shell

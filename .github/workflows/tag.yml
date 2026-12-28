@@ -29,5 +29,6 @@ jobs:
         with:
           artifacts: "alpine-frozenkrill_extended-edge-x86_64.iso.gz,sha512-manifest-checksums.txt"
           bodyFile: "Release.md"
+          artifactErrorsFailBuild: true
           draft: true
           prerelease: true

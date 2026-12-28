@@ -15,7 +15,8 @@ frozenkrill_common() {
 	done
 	# The disk tools are in stock Alpine only as tiny-cloud dependencies
 	apks="$_kept e2fsprogs-extra partx sfdisk"
-	apks="$apks frozenkrill udisks2 file ecryptfs-utils"
+	# rng-tools: for the entropy check in the README, which runs offline
+	apks="$apks frozenkrill udisks2 file ecryptfs-utils rng-tools"
 
 	# apkovl=none: otherwise the initramfs unpacks over the root filesystem
 	# the first *.apkovl.tar.gz found on any attached drive.

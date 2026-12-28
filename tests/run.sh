@@ -39,7 +39,7 @@ profile_extended() { profile_standard; }
 for profile in standard extended; do
 	"profile_frozenkrill_$profile"
 	# shellcheck disable=SC2086,SC2116 # normalizes the spaces
-	[ "$(echo $apks)" = "alpine-base wget e2fsprogs-extra partx sfdisk frozenkrill udisks2 file ecryptfs-utils" ] ||
+	[ "$(echo $apks)" = "alpine-base wget e2fsprogs-extra partx sfdisk frozenkrill udisks2 file ecryptfs-utils rng-tools" ] ||
 		fail "$profile packages: $apks"
 	case "$kernel_cmdline" in "console=tty0 "*) ;; *) fail "$profile lost Alpine's boot options" ;; esac
 done
@@ -59,6 +59,9 @@ for bad in \
 	'echo "APPEND quiet" > boot/syslinux/syslinux.cfg' \
 	'sed -i s/apkovl=none// boot/grub/grub.cfg' \
 	'sed -i s/,bluetooth// boot/grub/grub.cfg' \
+	'echo "linux /boot/other quiet" >> boot/grub/grub.cfg' \
+	'sed -i "s/^/# /" boot/grub/grub.cfg' \
+	'sed -i "s/quiet/quiet #/" boot/grub/grub.cfg' \
 	'touch apks/x86_64/tiny-cloud-openrc-1-r0.apk' \
 	'echo theirs > apks/x86_64/frozenkrill-1-r0.apk' \
 	'touch apks/x86_64/frozenkrill-2-r0.apk' \

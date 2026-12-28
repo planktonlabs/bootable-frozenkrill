@@ -14,9 +14,14 @@ fail() {
 
 # BIOS and UEFI boot each have their own configuration
 for cfg in boot/syslinux/syslinux.cfg boot/grub/grub.cfg; do
+	# Every menu entry needs every option
+	entries=$(grep -E "^[[:space:]]*(APPEND|linux)[[:space:]]" "$TREE/$cfg") ||
+		fail "$cfg has no menu entry"
+	# Options after a # would be a comment
+	! echo "$entries" | grep -q '#' || fail "$cfg has a comment in an entry"
 	for flag in apkovl=none module_blacklist=cfg80211,bluetooth; do
-		grep -qE "(APPEND|linux)[[:space:]].* $flag( |\$)" "$TREE/$cfg" ||
-			fail "$cfg does not boot with $flag"
+		! echo "$entries" | grep -qvE " $flag( |\$)" ||
+			fail "$cfg has an entry without $flag"
 	done
 done
 
