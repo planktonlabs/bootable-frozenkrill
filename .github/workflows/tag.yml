@@ -22,12 +22,13 @@ jobs:
         run: |
           cp iso_output/* .
           for i in *.iso; do
-            cat $i | gzip -9c > $i.gz
-            sha512sum $i.gz $i >> sha512-manifest-checksums.txt
+            gzip -9nk "$i"
+            sha512sum "$i.gz" "$i" >> sha512-manifest-checksums.txt
           done
       - uses: ncipollo/release-action@339a81892b84b4eeb0f6e744e4574d79d0d9b8dd # v1.21.0
         with:
           artifacts: "alpine-frozenkrill_extended-edge-x86_64.iso.gz,sha512-manifest-checksums.txt"
           bodyFile: "Release.md"
+          artifactErrorsFailBuild: true
           draft: true
           prerelease: true

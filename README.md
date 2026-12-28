@@ -3,14 +3,23 @@ These are a set of scripts that create a very lean [Alpine Linux](https://www.al
 
 [Alpine Linux](https://www.alpinelinux.org/) is a small, simple and secure Linux distribution that perfectly matches the minimalist philosophy of [frozenkrill](https://github.com/planktonlabs/frozenkrill).
 
-There are pre created ISO files using GitHub Actions on [Releases](https://github.com/planktonlabs/bootable-frozenkrill/releases)
+## What the ISO changes for cold storage
 
-## Installation
+It is a stock Alpine live system that runs from RAM, with these differences:
 
-Either download the ISO on [Releases page](https://github.com/planktonlabs/bootable-frozenkrill/releases) or see below how to build from scratch
+- **No saved configuration is applied.** Alpine normally applies one (`*.apkovl.tar.gz`) found on any attached drive, as root. This is off, so every boot starts clean and settings aren't kept.
+- **No cloud setup.** Alpine's `tiny-cloud`, which runs scripts from a drive labelled `cidata`, is not included in the ISO.
+- **No Wi-Fi or Bluetooth.** The kernel refuses to load their drivers.
 
+Wired network is not configured at boot, but it isn't blocked: keep the cable unplugged.
 
-## Building from scratch
+**Boot with no other drive attached than the ISO's USB stick.** During boot, other drives can still supply packages, drivers or a boot menu, so a prepared drive could take over the system. Plug in the drive with your transactions only after the login prompt appears. Internal drives count too: use a computer without one, or disconnect it, if others may have written to it.
+
+## Getting the ISO
+
+Download it from the [Releases page](https://github.com/planktonlabs/bootable-frozenkrill/releases) and [verify the signature](Release.md) before using it, or build it yourself.
+
+### Building from scratch
 You just need Linux and [Docker](https://docs.docker.com/desktop/install/linux-install/)
 
 Then run:
@@ -21,16 +30,39 @@ $ ./generate_bootable_iso.sh extended x86_64
 
 If everything goes fine, it will generate a `iso_output/alpine-frozenkrill_extended-edge-x86_64.iso`
 
+Use `standard` instead of `extended` for a smaller ISO with fewer tools.
+
 The ISO can also be locally tested with QEMU, like:
 ```shell
-$ qemu-system-x86_64 -m 512 -cdrom iso_output/alpine-frozenkrill_extended-edge-x86_64.iso
+$ qemu-system-x86_64 -m 4096 -cdrom iso_output/alpine-frozenkrill_extended-edge-x86_64.iso
 ```
 
-# Booting up
+## Writing to a USB stick
 
-The ISO can be written to a usb stick using an appropriate tool like [unetbootin](https://unetbootin.github.io/)
+Write the ISO byte by byte. Tools that unpack it instead, like UNetbootin, may drop the boot options that provide the protections above.
 
-Just boot the usb stick and when the prompt login appears, type `root` and press enter (there is no password)
+If you downloaded the ISO, decompress it first with `gunzip`. Then find the USB stick, checking its size and model:
+
+```shell
+$ lsblk -d -o NAME,SIZE,MODEL,TRAN
+```
+
+Write to it, replacing `sdX`. **This erases the whole drive**, so make sure that it's the right one:
+
+```shell
+$ ISO=alpine-frozenkrill_extended-edge-x86_64.iso
+$ sudo dd if=$ISO of=/dev/sdX bs=4M conv=fsync status=progress
+```
+
+Unplug it, plug it again and check that it was written correctly (no output means that it was):
+
+```shell
+$ sudo cmp -n $(stat -c %s $ISO) $ISO /dev/sdX
+```
+
+## Booting up
+
+Disconnect every other drive, boot the usb stick and when the prompt login appears, type `root` and press enter (there is no password)
 
 Before anything, do a sanity check on the entropy source with:
 ```shell
@@ -52,3 +84,9 @@ $ frozenkrill --help
 ```
 
 Then proceed according to the [official documentation](https://github.com/planktonlabs/frozenkrill#quick-start-in-interactive-mode)
+
+## Development
+
+`tests/run.sh` checks the scripts offline and only needs [shellcheck](https://www.shellcheck.net/). Each build also checks the finished ISO with `scripts/verify_iso_tree.sh`.
+
+The base image and Alpine's image scripts are pinned in `scripts/Dockerfile`. The packages come from Alpine edge, which keeps changing, so two builds are not identical.

@@ -1,0 +1,20 @@
+# Contributor: Data Retriever <dr@galtland.network>
+# Maintainer: Data Retriever <dr@galtland.network>
+pkgname=frozenkrill
+pkgver=0.2.0_rc9
+pkgrel=0
+pkgdesc="A minimalist Bitcoin wallet focused on cold storage"
+url="https://github.com/planktonlabs/frozenkrill"
+arch="x86_64"
+license="MIT OR Apache-2.0"
+options="!check" # prebuilt release binary
+source="$url/releases/download/v${pkgver/_/-}/$pkgname-x86_64-linux.tar.gz"
+builddir="$srcdir/$pkgname-x86_64-linux"
+
+package() {
+	install -D -m755 $pkgname -t "$pkgdir"/usr/bin/
+}
+
+sha512sums="
+3eaf56bee868542e26d7d10146862eab703bc518cb0d12296567b9895ba0a0d254c1d5bb47bfaee46bba8daa0f7f8283f5d25fcedb8eff6727ed81900fdb2b8a  frozenkrill-x86_64-linux.tar.gz
+"
