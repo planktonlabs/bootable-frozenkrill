@@ -1,7 +1,7 @@
 # Contributor: Data Retriever <dr@galtland.network>
 # Maintainer: Data Retriever <dr@galtland.network>
 pkgname=frozenkrill
-pkgver=0.2.0_rc9
+pkgver=0.2.0_rc10
 pkgrel=0
 pkgdesc="A minimalist Bitcoin wallet focused on cold storage"
 url="https://github.com/planktonlabs/frozenkrill"
@@ -16,5 +16,5 @@ package() {
 }
 
 sha512sums="
-3eaf56bee868542e26d7d10146862eab703bc518cb0d12296567b9895ba0a0d254c1d5bb47bfaee46bba8daa0f7f8283f5d25fcedb8eff6727ed81900fdb2b8a  frozenkrill-x86_64-linux.tar.gz
+73bb4373047494882e70e124bb0826a41581850ec98b595e011e311c1062de30f05264c825cbaa5a10e026803e461b5649c30534978587074eab60eb1ca9ed13  frozenkrill-x86_64-linux.tar.gz
 "
