@@ -89,14 +89,16 @@ The system runs from RAM: **a wallet that isn't saved to a drive is lost when th
 
 After logging in, run `blkid`, plug in the USB stick that will keep the wallet, and run `blkid` again. The new line is the stick, like `/dev/sdb1: UUID="1234-ABCD" TYPE="vfat"`. If there are several new lines, use a stick with a single partition instead. Mount it, replacing `sdX1` with its name, and `vfat` with its `TYPE` if that's another one. This also tries to write to it:
 ```shell
-$ mount -t vfat /dev/sdX1 /mnt && cd /mnt && touch testfile && rm testfile && pwd
+$ mount -t vfat /dev/sdX1 /mnt && cd /mnt && rm "$(mktemp -p .)" && pwd
 ```
 
 **Go on only if it prints `/mnt`.** After an error, the wallet wouldn't be saved to the stick. If it says that the drive is busy, the stick was probably plugged in during boot: turn the computer off and boot again without it.
 
 Now use `frozenkrill` according to the [official documentation](https://github.com/planktonlabs/frozenkrill#quick-start-in-interactive-mode). It saves to the current directory, unless you give it another path.
 
-When you're done, check that the wallet is on the stick, and unmount it before you unplug it or turn the computer off:
+**Save a copy of every keyfile that you pick to a drive, too.** The wallet doesn't open without them, and a keyfile that is only in RAM is lost when the computer is turned off.
+
+When you're done, check that the wallet is on the stick, and that it opens with the saved copies of its keyfiles. Then unmount the stick before you unplug it or turn the computer off:
 ```shell
 $ ls -l /mnt
 $ cd / && umount /mnt
