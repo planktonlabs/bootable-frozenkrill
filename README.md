@@ -87,9 +87,9 @@ $ frozenkrill --help
 
 The system runs from RAM: **a wallet that isn't saved to a drive is lost when the computer is turned off.**
 
-After logging in, run `blkid`, plug in the USB stick that will keep the wallet, and run `blkid` again. The new line is the stick, like `/dev/sdb1`. If there are several new lines, use a stick with a single partition instead. Mount it, replacing `sdX1`, and try to write to it:
+After logging in, run `blkid`, plug in the USB stick that will keep the wallet, and run `blkid` again. The new line is the stick, like `/dev/sdb1: UUID="1234-ABCD" TYPE="vfat"`. If there are several new lines, use a stick with a single partition instead. Mount it, replacing `sdX1` with its name, and `vfat` with its `TYPE` if that's another one. This also tries to write to it:
 ```shell
-$ mount /dev/sdX1 /mnt && cd /mnt && touch testfile && rm testfile && pwd
+$ mount -t vfat /dev/sdX1 /mnt && cd /mnt && touch testfile && rm testfile && pwd
 ```
 
 **Go on only if it prints `/mnt`.** After an error, the wallet wouldn't be saved to the stick. If it says that the drive is busy, the stick was probably plugged in during boot: turn the computer off and boot again without it.
