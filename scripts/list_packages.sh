@@ -78,7 +78,8 @@ cmp "$TMP/unpacked/usr/share/syslinux/ldlinux.c32" "$TREE/boot/syslinux/ldlinux.
 	fail "the ISO has another syslinux"
 
 # The processor updates that the boot menu loads, only in the extended profile
-grep -oE "/boot/[^ ]*ucode[^ ]*" "$TREE/boot/grub/grub.cfg" > "$TMP/ucode" || true
+grep -oE "/boot/[^ ]*ucode[^ ]*" "$TREE/boot/grub/grub.cfg" > "$TMP/ucode" ||
+	[ $? -eq 1 ] || fail "can't read the boot menu"
 while read -r image; do
 	name=$(basename "$image" .img)
 	fetch "$name"

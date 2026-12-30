@@ -115,12 +115,14 @@ done
 cat > "$TMP/bin/apk" <<'EOF'
 #!/bin/sh
 case "$*" in
-"fetch --quiet --root "*" --output "*) cp "$4/../../mirror/$7"-[0-9]*.apk "$6" ;;
+"fetch --quiet --root "*" --output "*)
+	cp "$4/../../mirror/$7"-[0-9]*.apk "$6"
+	[ ! -e "$4/../../new_index" ] || echo new > "$4/etc/apk/cache/APKINDEX.1.tar.gz"
+	;;
 "fetch --root "*" --simulate --recursive alpine-base linux-lts linux-firmware wireless-regdb xtables-addons-lts")
 	cat "$3/../../kernel" ;;
 *) exit 1 ;;
 esac
-[ ! -e "$TMP_NEW_INDEX" ] || echo new > "$4/etc/apk/cache/APKINDEX.1.tar.gz"
 EOF
 chmod +x "$TMP/bin/apk"
 new_build() {
@@ -153,8 +155,7 @@ new_build() {
 	)
 }
 list() {
-	PATH="$TMP/bin:$PATH" TMP_NEW_INDEX="$TMP/build/new_index" \
-		sh scripts/list_packages.sh "$TMP/build/iso" "$TMP/build/work" x86_64 2>/dev/null
+	PATH="$TMP/bin:$PATH" sh scripts/list_packages.sh "$TMP/build/iso" "$TMP/build/work" x86_64 2>/dev/null
 }
 new_build
 list > "$TMP/packages.txt" || fail "no package list"
@@ -180,7 +181,8 @@ for bad in \
 	'echo other > work/usr/lib/grub/x86_64-efi/linux.mod' \
 	'echo other > iso/boot/syslinux/ldlinux.c32' \
 	'echo other > iso/boot/amd-ucode.img' \
-	'rm iso/boot/intel-ucode.img'; do
+	'rm iso/boot/intel-ucode.img' \
+	'rm iso/boot/grub/grub.cfg'; do
 	new_build
 	(cd "$TMP/build" && eval "$bad")
 	! list > /dev/null || fail "listed the packages after: $bad"
