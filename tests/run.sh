@@ -110,54 +110,77 @@ for bad in \
 	! verify || fail "accepted an ISO after: $bad"
 done
 
-# list_packages.sh, with packages that are plain files. This apk "downloads"
-# from a directory, and tar takes the contents of a package from its first line
+# list_packages.sh, with an apk that "downloads" from a directory. Only what
+# the script unpacks is a real archive.
 cat > "$TMP/bin/apk" <<'EOF'
 #!/bin/sh
-[ "$1 $2 $3 $5" = "fetch --quiet --root --output" ] || exit 1
-cp "$4/../mirror/$7"-[0-9]*.apk "$6"
+case "$*" in
+"fetch --quiet --root "*" --output "*) cp "$4/../../mirror/$7"-[0-9]*.apk "$6" ;;
+"fetch --root "*" --simulate --recursive alpine-base linux-lts linux-firmware wireless-regdb xtables-addons-lts")
+	cat "$3/../../kernel" ;;
+*) exit 1 ;;
+esac
+[ ! -e "$TMP_NEW_INDEX" ] || echo new > "$4/etc/apk/cache/APKINDEX.1.tar.gz"
 EOF
-cat > "$TMP/bin/tar" <<'EOF'
-#!/bin/sh
-[ "$1" = -xzOf ] && head -n 1 "$2"
-EOF
-chmod +x "$TMP/bin/apk" "$TMP/bin/tar"
+chmod +x "$TMP/bin/apk"
 new_build() {
 	rm -rf "$TMP/build"
-	mkdir -p "$TMP/build/iso/apks/x86_64" "$TMP/build/iso/boot/syslinux" \
-		"$TMP/build/root/etc/apk/cache" "$TMP/build/mirror"
+	mkdir -p "$TMP/build/iso/apks/x86_64" "$TMP/build/iso/boot/syslinux" "$TMP/build/iso/boot/grub" \
+		"$TMP/build/work/apkroot-x86_64/etc/apk/cache" "$TMP/build/work/usr/lib/grub/x86_64-efi" \
+		"$TMP/build/mirror" "$TMP/build/usr/share/syslinux" "$TMP/build/boot"
 	(
 		cd "$TMP/build"
-		for name in frozenkrill-1-r0 musl-1-r0 syslinux-6-r0; do
+		echo module > work/usr/lib/grub/x86_64-efi/linux.mod
+		echo loader | tee usr/share/syslinux/ldlinux.c32 > iso/boot/syslinux/ldlinux.c32
+		for name in amd intel; do
+			echo "$name" | tee "boot/$name-ucode.img" > "iso/boot/$name-ucode.img"
+			tar -czf "mirror/$name-ucode-2-r0.apk" "boot/$name-ucode.img"
+		done
+		echo "	initrd	/boot/intel-ucode.img /boot/amd-ucode.img /boot/initramfs-lts" > iso/boot/grub/grub.cfg
+		tar -C work -czf mirror/grub-efi-2-r0.apk usr/lib/grub
+		tar -czf mirror/syslinux-6-r0.apk usr/share/syslinux
+		cp mirror/syslinux-6-r0.apk iso/apks/x86_64
+		for name in frozenkrill-1-r0 musl-1-r0; do
 			echo "$name" > "iso/apks/x86_64/$name.apk"
 		done
-		for name in linux-lts-7-r0 mkinitfs-3-r0 musl-1-r0; do
-			echo "$name" > "root/etc/apk/cache/$name.4f2ed1a4.apk"
+		for name in linux-lts-7-r0 musl-1-r0 wireless-regdb-2025.10.07-r0; do
+			echo "$name" > "work/apkroot-x86_64/etc/apk/cache/$name.4f2ed1a4.apk"
+			echo "Downloading $name" >> kernel
 		done
-		for name in amd-ucode-2-r0 grub-efi-2-r0 intel-ucode-2-r0 syslinux-6-r0; do
-			echo "$name" > "mirror/$name.apk"
-		done
-		echo amd-ucode-2-r0 > iso/boot/amd-ucode.img
-		echo syslinux-6-r0 > iso/boot/syslinux/ldlinux.c32
+		echo index > work/apkroot-x86_64/etc/apk/cache/APKINDEX.1.tar.gz
+		echo linux-firmware-3-r0 > mirror/linux-firmware-3-r0.apk
+		echo "Downloading linux-firmware-3-r0" >> kernel
 	)
 }
 list() {
-	PATH="$TMP/bin:$PATH" sh scripts/list_packages.sh "$TMP/build/iso" "$TMP/build/root" 2>/dev/null
+	PATH="$TMP/bin:$PATH" TMP_NEW_INDEX="$TMP/build/new_index" \
+		sh scripts/list_packages.sh "$TMP/build/iso" "$TMP/build/work" x86_64 2>/dev/null
 }
 new_build
 list > "$TMP/packages.txt" || fail "no package list"
-for name in amd-ucode-2-r0 frozenkrill-1-r0 grub-efi-2-r0 linux-lts-7-r0 mkinitfs-3-r0 musl-1-r0 syslinux-6-r0; do
-	echo "$(echo "$name" | sha512sum | cut -d " " -f 1)  $name.apk"
-done | cmp - "$TMP/packages.txt" || fail "unexpected package list"
+[ "$(cut -c 131- "$TMP/packages.txt" | xargs)" = "amd-ucode-2-r0.apk frozenkrill-1-r0.apk grub-efi-2-r0.apk intel-ucode-2-r0.apk linux-firmware-3-r0.apk linux-lts-7-r0.apk musl-1-r0.apk syslinux-6-r0.apk wireless-regdb-2025.10.07-r0.apk" ] ||
+	fail "unexpected package list: $(cat "$TMP/packages.txt")"
+(cd "$TMP/build/iso/apks/x86_64" && sha512sum --ignore-missing -c "$TMP/packages.txt" >/dev/null) ||
+	fail "wrong checksums in the package list"
+# The standard profile has no processor updates
+(cd "$TMP/build" && rm iso/boot/*-ucode.img && echo "	initrd	/boot/initramfs-lts" > iso/boot/grub/grub.cfg)
+[ "$(list | grep -vc ucode)" = 7 ] || fail "unexpected package list for standard"
+cache=work/apkroot-x86_64/etc/apk/cache
 for bad in \
 	'rm iso/apks/x86_64/*' \
-	'rm root/etc/apk/cache/*' \
-	'rm root/etc/apk/cache/linux-lts-*' \
+	"rm $cache/*.apk" \
+	"rm $cache/wireless-regdb-*" \
+	"rm $cache/APKINDEX.*" \
+	'touch new_index' \
+	': > kernel' \
+	'rm mirror/linux-firmware-*' \
 	'rm mirror/grub-efi-*' \
 	'rm mirror/amd-ucode-*' \
-	'echo other > root/etc/apk/cache/musl-1-r0.4f2ed1a4.apk' \
+	"echo other > $cache/musl-1-r0.4f2ed1a4.apk" \
+	'echo other > work/usr/lib/grub/x86_64-efi/linux.mod' \
+	'echo other > iso/boot/syslinux/ldlinux.c32' \
 	'echo other > iso/boot/amd-ucode.img' \
-	'echo other > iso/boot/syslinux/ldlinux.c32'; do
+	'rm iso/boot/intel-ucode.img'; do
 	new_build
 	(cd "$TMP/build" && eval "$bad")
 	! list > /dev/null || fail "listed the packages after: $bad"

@@ -36,7 +36,7 @@ sh /aports/scripts/mkimage.sh \
 xorriso -osirrox on -indev "$ISO_DIR/$NAME.iso" \
 	-extract / "$TREE"
 sh /verify_iso_tree.sh "$TREE" "$REPO/$ARCH"/frozenkrill-*.apk
-sh /list_packages.sh "$TREE" "$WORK_DIR/apkroot-$ARCH" > "$ISO_DIR/$NAME.packages.txt"
+sh /list_packages.sh "$TREE" "$WORK_DIR" "$ARCH" > "$ISO_DIR/$NAME.packages.txt"
 
 # The output volume may belong to another user
 sudo cp "$ISO_DIR"/* "$OUT_DIR/"
