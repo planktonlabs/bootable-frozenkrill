@@ -12,6 +12,6 @@ RUN git init -q aports && cd aports && \
 RUN adduser build -G abuild --disabled-password && echo "%abuild ALL=(ALL) NOPASSWD:ALL" > /etc/sudoers.d/abuild
 COPY mkimg.frozenkrill.sh aports/scripts/
 COPY usbdisk.modules /etc/mkinitfs/features.d/
-COPY build_iso.sh verify_iso_tree.sh ./
+COPY build_iso.sh verify_iso_tree.sh list_packages.sh ./
 COPY --chown=build APKBUILD aports/testing/frozenkrill/
 RUN chown build: aports/testing/frozenkrill

@@ -38,3 +38,11 @@ The above procedure should be enough to verify integrity and authenticity, but t
 ```bash
 sha512sum --ignore-missing -c sha512-manifest-checksums.txt
 ```
+
+## What is in the ISO
+
+`alpine-frozenkrill_extended-edge-x86_64.packages.txt` has the checksum and the exact version of every Alpine package in the ISO, including the kernel, the firmware and the boot loaders. For instance, to see which version of OpenSSL it has:
+
+```bash
+grep openssl alpine-frozenkrill_extended-edge-x86_64.packages.txt
+```
