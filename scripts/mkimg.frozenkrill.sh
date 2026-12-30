@@ -1,5 +1,7 @@
 # shellcheck shell=busybox
-# Sourced by mkimage.sh, which reads $apks and $kernel_cmdline
+# Sourced by mkimage.sh after Alpine's own profiles. It reads the variables
+# that are set here, so shellcheck sees them as unused.
+# shellcheck disable=SC2034
 
 # Cold storage additions to a stock Alpine profile
 frozenkrill_common() {
@@ -20,9 +22,33 @@ frozenkrill_common() {
 
 	# apkovl=none: otherwise the initramfs unpacks over the root filesystem
 	# the first *.apkovl.tar.gz found on any attached drive.
-	# module_blacklist: every Wi-Fi driver needs cfg80211 and every
-	# Bluetooth driver needs bluetooth, so the radios stay off.
-	kernel_cmdline="$kernel_cmdline apkovl=none module_blacklist=cfg80211,bluetooth"
+	# module_blacklist: every Wi-Fi driver needs cfg80211, every Bluetooth
+	# driver needs bluetooth, and so on, so the radios stay off. The second
+	# line has the USB network adapters, phones and modems. FireWire and
+	# Thunderbolt can also be networks.
+	# init_on_free: memory is wiped as soon as it's freed.
+	kernel_cmdline="$kernel_cmdline apkovl=none init_on_free=1"
+	kernel_cmdline="$kernel_cmdline module_blacklist=cfg80211,bluetooth,wwan,nfc,ieee802154"
+	kernel_cmdline="$kernel_cmdline,usbnet,catc,hso,ipheth,kaweth,lan78xx,pegasus,r8152,rtl8150"
+	kernel_cmdline="$kernel_cmdline,thunderbolt_net,firewire_core"
+
+	# The initramfs takes packages and kernel modules from any drive that it
+	# can read. With only the drivers for USB, it can't read the internal
+	# drives, which the installed system could have prepared.
+	initfs_features="base cdrom squashfs usb usbdisk"
+	grub_mod="$grub_mod regexp"
+}
+
+# Replaces Alpine's. That one takes the boot menu from the first drive with the
+# right label, which can be an internal one. This one only uses the drive that
+# GRUB was started from. $cmdpath is like (hd0,msdos2)/efi/boot. If it's not
+# usable, GRUB stops at its prompt.
+grub_gen_earlyconf() {
+	cat <<-EOF
+		regexp --set=1:boot_drive "^\\(([^,)]+)" "\$cmdpath"
+		set root=\$boot_drive
+		set prefix=(\$root)/boot/grub
+	EOF
 }
 
 profile_frozenkrill_standard() {

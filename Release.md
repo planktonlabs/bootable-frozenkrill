@@ -17,13 +17,12 @@ These are the release signing keys:
 Once you have the required PGP keys, you can verify the files. For instance after downloading a file and its signature `.sig`, run on the same directory:
 
 ```bash
-gpg --verify alpine-frozenkrill_extended-edge-x86_64.iso.gz.sig
+gpg --verify alpine-frozenkrill_extended-edge-x86_64.iso.gz.sig alpine-frozenkrill_extended-edge-x86_64.iso.gz
 ```
 
 You should see something like:
 
 ```
-gpg: assuming signed data in 'alpine-frozenkrill_extended-edge-x86_64.iso.gz'
 gpg: Signature made Thu Nov 12 20:20:22 2026 UTC
 gpg:                using EDDSA key 6C5AD2D539517CC04C0A82781EF15FB7C0CC66C1
 gpg: Good signature from "Allan Douglas <...>" [unknown]
