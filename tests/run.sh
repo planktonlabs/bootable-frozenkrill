@@ -110,4 +110,57 @@ for bad in \
 	! verify || fail "accepted an ISO after: $bad"
 done
 
+# list_packages.sh, with packages that are plain files. This apk "downloads"
+# from a directory, and tar takes the contents of a package from its first line
+cat > "$TMP/bin/apk" <<'EOF'
+#!/bin/sh
+[ "$1 $2 $3 $5" = "fetch --quiet --root --output" ] || exit 1
+cp "$4/../mirror/$7"-[0-9]*.apk "$6"
+EOF
+cat > "$TMP/bin/tar" <<'EOF'
+#!/bin/sh
+[ "$1" = -xzOf ] && head -n 1 "$2"
+EOF
+chmod +x "$TMP/bin/apk" "$TMP/bin/tar"
+new_build() {
+	rm -rf "$TMP/build"
+	mkdir -p "$TMP/build/iso/apks/x86_64" "$TMP/build/iso/boot/syslinux" \
+		"$TMP/build/root/etc/apk/cache" "$TMP/build/mirror"
+	(
+		cd "$TMP/build"
+		for name in frozenkrill-1-r0 musl-1-r0 syslinux-6-r0; do
+			echo "$name" > "iso/apks/x86_64/$name.apk"
+		done
+		for name in linux-lts-7-r0 mkinitfs-3-r0 musl-1-r0; do
+			echo "$name" > "root/etc/apk/cache/$name.4f2ed1a4.apk"
+		done
+		for name in amd-ucode-2-r0 grub-efi-2-r0 intel-ucode-2-r0 syslinux-6-r0; do
+			echo "$name" > "mirror/$name.apk"
+		done
+		echo amd-ucode-2-r0 > iso/boot/amd-ucode.img
+		echo syslinux-6-r0 > iso/boot/syslinux/ldlinux.c32
+	)
+}
+list() {
+	PATH="$TMP/bin:$PATH" sh scripts/list_packages.sh "$TMP/build/iso" "$TMP/build/root" 2>/dev/null
+}
+new_build
+list > "$TMP/packages.txt" || fail "no package list"
+for name in amd-ucode-2-r0 frozenkrill-1-r0 grub-efi-2-r0 linux-lts-7-r0 mkinitfs-3-r0 musl-1-r0 syslinux-6-r0; do
+	echo "$(echo "$name" | sha512sum | cut -d " " -f 1)  $name.apk"
+done | cmp - "$TMP/packages.txt" || fail "unexpected package list"
+for bad in \
+	'rm iso/apks/x86_64/*' \
+	'rm root/etc/apk/cache/*' \
+	'rm root/etc/apk/cache/linux-lts-*' \
+	'rm mirror/grub-efi-*' \
+	'rm mirror/amd-ucode-*' \
+	'echo other > root/etc/apk/cache/musl-1-r0.4f2ed1a4.apk' \
+	'echo other > iso/boot/amd-ucode.img' \
+	'echo other > iso/boot/syslinux/ldlinux.c32'; do
+	new_build
+	(cd "$TMP/build" && eval "$bad")
+	! list > /dev/null || fail "listed the packages after: $bad"
+done
+
 echo "All checks passed"

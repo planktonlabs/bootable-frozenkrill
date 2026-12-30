@@ -32,7 +32,7 @@ Then run:
 $ ./generate_bootable_iso.sh extended x86_64
 ```
 
-If everything goes fine, it will generate a `iso_output/alpine-frozenkrill_extended-edge-x86_64.iso`
+If everything goes fine, it will generate a `iso_output/alpine-frozenkrill_extended-edge-x86_64.iso`, and next to it a `.packages.txt` with the packages that are in it.
 
 Use `standard` instead of `extended` for a smaller ISO with fewer tools.
 
@@ -122,4 +122,4 @@ Open the wallet from there with the saved copies of its keyfiles, and check that
 
 `tests/run.sh` checks the scripts offline and only needs [shellcheck](https://www.shellcheck.net/). Each build also checks the finished ISO with `scripts/verify_iso_tree.sh`.
 
-The base image and Alpine's image scripts are pinned in `scripts/Dockerfile`. The packages come from Alpine edge, which keeps changing, so two builds are not identical.
+The base image and Alpine's image scripts are pinned in `scripts/Dockerfile`. The packages come from Alpine edge, which keeps changing, so two builds are not identical. `scripts/list_packages.sh` lists the exact ones that each ISO was made from.
