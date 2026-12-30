@@ -1,0 +1,4 @@
+# Feature of mkinitfs: what USB sticks and USB DVD drives need. Alpine's "scsi"
+# also has every storage controller, for the drives inside the computer.
+kernel/drivers/scsi/sd_mod.ko*
+kernel/drivers/scsi/sr_mod.ko*
